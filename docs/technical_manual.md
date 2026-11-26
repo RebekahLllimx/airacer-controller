@@ -129,6 +129,10 @@ All traffic-specific paths are guarded by the active profile. This protects solo
 
 `clamp_cmd()` bounds both values to `[-1, 1]`. Ordinary forward speed is nonnegative; negative speed is reserved for traffic recovery and requires SDK reverse-motion support. The stage functions reset temporal state on timestamp rollback. The entry callback catches an escaping stage exception and returns `(0.0, 0.0)`. Debug logging and frame capture are available in local test builds; formal submissions exclude this file I/O.
 
+Diagnostic tools read the policy through `get_policy_diagnostics()`. The returned snapshot includes the active mode, its reason, target steering and speed, risk terms, recovery state, and straight-road memory. Log records combine that snapshot with the command actually returned for the frame, so inspection follows the same state as execution.
+
+Each offline replay resets perception, estimation, and policy before processing a timestamp-sorted image sequence. Replaying another sequence in the same Python process therefore starts a new controller session. Replay exceptions are recorded with `mode="exception"`; they are failed observations, not valid stopped-driving results.
+
 ## 7. Build architecture
 
 Modular source is convenient for development, but the platform requires a single file. `scripts/build_submission.py` concatenates modules in dependency order, removes bundled imports by parsing their AST source spans, selects a profile, and writes `team_controller.py`. The import pass is independent of formatter line wrapping. Repository and SDK validators inspect the generated artifact rather than assuming the modular source is submission-compatible.
@@ -139,6 +143,8 @@ Modular source is convenient for development, but the platform requires a single
 - Contract tests verify data fields, output bounds, timestamp reset, and profile isolation.
 - Build tests verify both generated profiles and forbidden-import rules.
 - SDK checks verify platform compatibility and mock execution time.
-- Webots tests verify closed-loop driving, collision behavior, and recovery.
+- Webots observations exercise the declared driving scenarios; recovery and contact claims require those events to be observed and interpreted.
+
+Diagnostic regressions check that road images produce valid observations and commands, repeated replay sessions agree, and each debug-build record matches the command returned by the controller. These checks run without Webots. They validate the observation tools and session lifecycle; driving-performance results remain attached to their recorded simulator runs.
 
 The layers answer different questions. Passing unit tests cannot establish lap completion, while a successful lap does not replace interface and regression tests.

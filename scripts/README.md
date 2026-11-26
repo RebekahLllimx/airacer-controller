@@ -18,6 +18,8 @@ python -m pytest -q
 
 Debug builds may add local control logs and frame capture, but they must be written under `.tmp/` and must not be uploaded.
 
+The debug controller and offline replay read `get_policy_diagnostics()` after each control decision. Offline replay also resets all controller stages before a new image sequence. Treat rows labelled `mode="exception"` as failed processing when reviewing a log.
+
 ## Webots execution
 
 | Script | Purpose |
