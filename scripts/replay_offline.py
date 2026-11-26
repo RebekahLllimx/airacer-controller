@@ -21,9 +21,8 @@ sys.path.insert(0, str(ROOT))
 from controller.common import clamp_cmd
 from controller.estimator import estimate_track, reset_estimator_state
 from controller.params import get_profile
-from controller.perception import extract_observation
-from controller.policy import decide_control, reset_policy_state
-import controller.policy as policy_state
+from controller.perception import extract_observation, reset_perception_state
+from controller.policy import decide_control, get_policy_diagnostics, reset_policy_state
 
 
 def _parse_frame_timestamp(left_path: Path) -> float:
@@ -63,6 +62,7 @@ def replay_frames(frame_dir: Path, out_path: Path, mode: str = "no_other_cars", 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     reset_estimator_state()
     reset_policy_state()
+    reset_perception_state()
     profile = get_profile(mode)
 
 
@@ -76,6 +76,7 @@ def replay_frames(frame_dir: Path, out_path: Path, mode: str = "no_other_cars", 
                 track = estimate_track(obs, timestamp)
                 cmd = decide_control(track, timestamp, mode=mode)
                 steering, speed = clamp_cmd(cmd)
+                diagnostic = get_policy_diagnostics()
                 row = {
                     "t": float(timestamp),
                     "steering": round(float(steering), 4),
@@ -87,14 +88,14 @@ def replay_frames(frame_dir: Path, out_path: Path, mode: str = "no_other_cars", 
                     "track_conf": round(float(track.confidence), 4),
                     "lost": bool(track.lost),
                     "red_env": bool(track.red_environment),
-                    "mode": policy_state._LAST_MODE,
-                    "mode_reason": policy_state._LAST_MODE_REASON,
-                    "target_steering": round(float(policy_state._LAST_TARGET_STEERING), 4),
-                    "target_speed": round(float(policy_state._LAST_TARGET_SPEED), 4),
-                    "curve_risk": round(float(policy_state._LAST_SIGNALS.get("curve_risk", 0.0)), 4),
-                    "offset_risk": round(float(policy_state._LAST_SIGNALS.get("offset_risk", 0.0)), 4),
-                    "margin_risk": round(float(policy_state._LAST_SIGNALS.get("margin_risk", 0.0)), 4),
-                    "straight_memory": bool(policy_state._LAST_STRAIGHT_MEMORY_ACTIVE),
+                    "mode": diagnostic["mode"],
+                    "mode_reason": diagnostic["mode_reason"],
+                    "target_steering": round(float(diagnostic["target_steering"]), 4),
+                    "target_speed": round(float(diagnostic["target_speed"]), 4),
+                    "curve_risk": round(float(diagnostic["signals"].get("curve_risk", 0.0)), 4),
+                    "offset_risk": round(float(diagnostic["signals"].get("offset_risk", 0.0)), 4),
+                    "margin_risk": round(float(diagnostic["signals"].get("margin_risk", 0.0)), 4),
+                    "straight_memory": bool(diagnostic["straight_memory"]),
                     "obs_conf": round(float(obs.confidence), 4),
                     "obs_points": int(len(obs.center_points)),
                     "road_width": round(float(obs.road_width_est), 2),

@@ -1075,7 +1075,7 @@ def reset_policy_state():
     _POLICY_STATE = PolicyState()
 
 def get_policy_diagnostics():
-    return {'mode': _POLICY_STATE.last_mode, 'mode_reason': _POLICY_STATE.last_mode_reason, 'line_correction': _POLICY_STATE.line_correction, 'target_steering': _POLICY_STATE.last_target_steering, 'target_speed': _POLICY_STATE.last_target_speed, 'signals': dict(_POLICY_STATE.last_signals or {}), 'force_escape_active': _POLICY_STATE.force_escape_active}
+    return {'mode': _POLICY_STATE.last_mode, 'mode_reason': _POLICY_STATE.last_mode_reason, 'line_correction': _POLICY_STATE.line_correction, 'target_steering': _POLICY_STATE.last_target_steering, 'target_speed': _POLICY_STATE.last_target_speed, 'signals': dict(_POLICY_STATE.last_signals or {}), 'force_escape_active': _POLICY_STATE.force_escape_active, 'straight_memory': _POLICY_STATE.last_straight_memory_active}
 
 def _maybe_reset_policy_by_timestamp(timestamp, profile):
     if _POLICY_STATE.last_timestamp is None:

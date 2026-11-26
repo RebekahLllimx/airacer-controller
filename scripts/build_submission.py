@@ -241,6 +241,7 @@ def _debug_control_block(
         steering, speed = clamp_cmd(cmd)
         if _DBG_FH is not None:
             try:
+                _dbg_diagnostics = get_policy_diagnostics()
                 _DBG_FH.write(_dbg_json.dumps({
                     "t": float(timestamp),
                     "steering": round(float(steering), 4),
@@ -252,14 +253,14 @@ def _debug_control_block(
                     "track_conf": round(float(track.confidence), 4),
                     "lost": bool(track.lost),
                     "red_env": bool(track.red_environment),
-                    "mode": _LAST_MODE,
-                    "mode_reason": _LAST_MODE_REASON,
-                    "target_steering": round(float(_LAST_TARGET_STEERING), 4),
-                    "target_speed": round(float(_LAST_TARGET_SPEED), 4),
-                    "curve_risk": round(float(_LAST_SIGNALS.get("curve_risk", 0.0)), 4),
-                    "offset_risk": round(float(_LAST_SIGNALS.get("offset_risk", 0.0)), 4),
-                    "margin_risk": round(float(_LAST_SIGNALS.get("margin_risk", 0.0)), 4),
-                    "straight_memory": bool(_LAST_STRAIGHT_MEMORY_ACTIVE),
+                    "mode": _dbg_diagnostics["mode"],
+                    "mode_reason": _dbg_diagnostics["mode_reason"],
+                    "target_steering": round(float(_dbg_diagnostics["target_steering"]), 4),
+                    "target_speed": round(float(_dbg_diagnostics["target_speed"]), 4),
+                    "curve_risk": round(float(_dbg_diagnostics["signals"].get("curve_risk", 0.0)), 4),
+                    "offset_risk": round(float(_dbg_diagnostics["signals"].get("offset_risk", 0.0)), 4),
+                    "margin_risk": round(float(_dbg_diagnostics["signals"].get("margin_risk", 0.0)), 4),
+                    "straight_memory": bool(_dbg_diagnostics["straight_memory"]),
                     "obs_conf": round(float(obs.confidence), 4),
                     "obs_points": int(len(obs.center_points)),
                     "road_width": round(float(obs.road_width_est), 2),

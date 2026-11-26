@@ -87,6 +87,7 @@ def get_policy_diagnostics() -> dict:
         "target_speed": _POLICY_STATE.last_target_speed,
         "signals": dict(_POLICY_STATE.last_signals or {}),
         "force_escape_active": _POLICY_STATE.force_escape_active,
+        "straight_memory": _POLICY_STATE.last_straight_memory_active,
     }
 
 
